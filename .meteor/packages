@@ -9,3 +9,6 @@ static-html@1.4.0
 hot-module-replacement@0.5.4
 
 react-meteor-data
+meteortesting:mocha
+check@1.4.4
+random@1.2.2
