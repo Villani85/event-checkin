@@ -22,8 +22,8 @@ const work = fs.mkdtempSync(path.join(base, 'ci-local-'));
 const log = [];
 
 // Isolation: CI=true stops Playwright from reusing a server already on port 3000, and
-// inherited app Mongo URLs are dropped: the app started by the browser tests uses Meteor's
-// own development database, the integration tests use only TEST_MONGO_URL.
+// inherited app Mongo URLs are dropped: the integration tests and the app started by the
+// browser tests use only TEST_MONGO_URL.
 const env = ciEnv(process.env, testMongo.url);
 
 const PORTS = [3000, 3001, 3100];

@@ -3,6 +3,8 @@
 // keep Playwright's own exit code otherwise (review 91ea18d, B5). The real script runs
 // against a fake child process in a vm context, as in the reviewer's restart-regression.cjs
 // (arrays made in that context are copied before deepEqual, which compares prototypes).
+// The app it starts must use only the dedicated test database, never the app's own or an
+// inherited one (review 2c877b2, B1).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -14,7 +16,15 @@ const SOURCE = fs.readFileSync(
 );
 const STOP = Symbol('exit');
 
-const runGuard = ({ out = [], err = [], code = 0 }) => {
+const TEST_URL = 'mongodb://127.0.0.1:27018/quave_test';
+const realTestMongo = require('../../scripts/lib/test-mongo');
+
+const runGuard = ({
+  out = [],
+  err = [],
+  code = 0,
+  env = { PATH: 'x', TEST_MONGO_URL: TEST_URL },
+}) => {
   const handlers = {};
   const spawned = {};
   const child = {
@@ -34,7 +44,7 @@ const runGuard = ({ out = [], err = [], code = 0 }) => {
   };
   const fakeProcess = {
     argv: ['node', 'test-e2e.js', '--project=desktop'],
-    env: { PATH: 'x' },
+    env,
     stdout: { write: () => {} },
     stderr: { write: () => {} },
     exit: (value) => {
@@ -42,17 +52,25 @@ const runGuard = ({ out = [], err = [], code = 0 }) => {
       throw STOP;
     },
   };
-  const fakeRequire = () => ({
-    spawn: (cmd, args, options) => {
-      Object.assign(spawned, { cmd, args, options });
-      return child;
-    },
-  });
-  vm.runInNewContext(SOURCE, {
-    require: fakeRequire,
-    process: fakeProcess,
-    console: { error: () => {} },
-  });
+  const fakeRequire = (name) =>
+    name === './lib/test-mongo'
+      ? realTestMongo
+      : {
+          spawn: (cmd, args, options) => {
+            Object.assign(spawned, { cmd, args, options });
+            return child;
+          },
+        };
+  try {
+    vm.runInNewContext(SOURCE, {
+      require: fakeRequire,
+      process: fakeProcess,
+      console: { error: () => {} },
+    });
+  } catch (e) {
+    if (e !== STOP) throw e;
+    return spawned;
+  }
   out.forEach((chunk) => handlers.out(Buffer.from(chunk)));
   err.forEach((chunk) => handlers.err(Buffer.from(chunk)));
   try {
@@ -110,5 +128,34 @@ describe('browser-test restart guard', () => {
       [...run.args],
       ['playwright', 'test', '--project=desktop']
     );
+  });
+
+  it('refuses to start without the dedicated test database', () => {
+    const run = runGuard({ env: { PATH: 'x' } });
+    assert.equal(run.exit, 1);
+    assert.equal(run.cmd, undefined);
+    const unsafe = runGuard({
+      env: { TEST_MONGO_URL: 'mongodb://db.example.com:27017/quave' },
+    });
+    assert.equal(unsafe.exit, 1);
+    assert.equal(unsafe.cmd, undefined);
+  });
+
+  it('gives the app only the test database, whatever Mongo settings it inherits', () => {
+    const run = runGuard({
+      env: {
+        PATH: 'x',
+        TEST_MONGO_URL: TEST_URL,
+        MONGO_URL: 'mongodb://db.example.com:27017/app',
+        mongo_oplog_url: 'mongodb://db.example.com:27017/local',
+        Mongo_Url: 'mongodb://db.example.com:27017/other',
+      },
+    });
+    const mongoKeys = Object.keys(run.options.env).filter((key) =>
+      key.toUpperCase().startsWith('MONGO')
+    );
+    assert.deepEqual(mongoKeys, ['MONGO_URL']);
+    assert.equal(run.options.env.MONGO_URL, TEST_URL);
+    assert.equal(run.options.env.TEST_MONGO_URL, TEST_URL);
   });
 });

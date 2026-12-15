@@ -38,12 +38,16 @@ const testMeteorEnv = (env, url) => ({
   MONGO_URL: url,
 });
 
-// Local CI: the app started by the browser tests uses Meteor's own development database
-// (no MONGO_URL); only the integration tests receive the test database, via TEST_MONGO_URL.
+// Local CI: no app Mongo URL is inherited; the test database travels as TEST_MONGO_URL to
+// the integration tests and to the browser tests (scripts/test-e2e.js).
 const ciEnv = (env, url) => ({
   ...withoutMongoKeys(env),
   CI: 'true',
   TEST_MONGO_URL: url,
 });
 
-module.exports = { testMongoUrlFrom, testMeteorEnv, ciEnv };
+// Browser tests: the app Playwright starts runs on the designated test database too, so
+// they never change the app's own data or an inherited database (review 2c877b2, B1).
+const e2eEnv = (env, url) => ({ ...testMeteorEnv(env, url), CI: '1' });
+
+module.exports = { testMongoUrlFrom, testMeteorEnv, ciEnv, e2eEnv };

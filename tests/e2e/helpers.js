@@ -1,6 +1,6 @@
 // Shared steps for the browser tests. Tests pick people by an offset among those who never
-// checked in, so tests running in parallel never act on the same person, and the persistent
-// development database never needs a reset.
+// checked in, so tests running in parallel never act on the same person, and the persistent test
+// database needs a reset only after many runs (`test:meteor` reseeds it).
 const { expect } = require('@playwright/test');
 
 const eventSelect = (page) => page.getByLabel('Event', { exact: true });

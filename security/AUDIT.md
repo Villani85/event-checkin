@@ -1,21 +1,28 @@
-# npm audit — starter baseline (2026-12-15)
+# npm audit — decisions (2026-12-16)
 
-`npm audit` on the untouched Quave starter reports 74 advisories (10 low, 30 moderate, 20 high, 14 critical).
+`npm audit` reports what is installed, development tools included; it is not a statement about the running app. The numbers below were measured on this lockfile.
 
-## Production dependencies (`npm audit --omit=dev`): 7
+## Production dependencies (`npm audit --omit=dev`): 2 left, from 7 in the starter
 
-| Package | Severity | Reached through | Assessment |
-| --- | --- | --- | --- |
-| cipher-base, elliptic, pbkdf2, sha.js | critical | `meteor-node-stubs` (browser polyfills of Node `crypto`) | The app does not import `crypto` on the client, so this code is bundled only if something requires it. Non-breaking fix available (`npm audit fix`). |
-| bn.js | moderate | `meteor-node-stubs` | Same as above. |
-| @babel/runtime < 7.26.10 | moderate | direct dependency | ReDoS in code generated for named capture groups; the app does not use them. Non-breaking fix available. |
+Fixed without changing major versions, then the whole gate was run again:
 
-## Development dependencies: 67
+- `@babel/runtime` 7.26.0 → 7.29.20 (`npm audit fix --omit=dev`);
+- `meteor-node-stubs` 1.2.12 → 1.2.33 (same `^1.2.12` range in `package.json`): removes the `cipher-base`, `pbkdf2`, `sha.js` and `qs` advisories.
 
-ESLint/Quave lint config, `@types/meteor`, commit tooling, PostCSS/Tailwind toolchain. Not shipped to the browser or the server bundle.
+Left, both inside `meteor-node-stubs` (browser polyfills of Node core modules, bundled with that package, so npm cannot replace them):
+
+| Package    | Severity | Why it stays                                                                                                                                                                                                                                                                                  |
+| ---------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `elliptic` | critical | No fixed version exists (affected range `*`). It is part of the `crypto` polyfill, which reaches the browser bundle only if client code imports `crypto`; this app's client does not (checked: the built browser bundle, `.meteor/local/build/programs/web.browser`, contains no `elliptic`). |
+| `bn.js`    | moderate | Copies nested inside the latest `meteor-node-stubs`; same reach as above.                                                                                                                                                                                                                     |
+
+## Development dependencies
+
+ESLint and the Quave lint config, test and commit tooling, the PostCSS/Tailwind toolchain. They run on the developer's machine and are not shipped in the server or browser bundle. They are kept at the versions the starter chose.
 
 ## Policy
 
-- `security/audit-baseline.json` lists the high/critical packages present in the starter. `npm run audit` fails on any **new** high/critical package.
-- Never run `npm audit fix --force` (it jumps major versions of the starter).
-- Before delivery: apply the non-breaking `npm audit fix` for the production list above, re-run the whole gate, then refresh the baseline with `node scripts/check-audit.js --update`.
+- `npm run audit` (`scripts/check-audit.js`) compares the report with `security/audit-baseline.json`: it fails on any high or critical advisory that is not in the baseline. Advisories are compared as package + advisory id + severity.
+- The baseline was refreshed after the fixes above (48 entries), so it only lists what is still present.
+- Never run `npm audit fix --force`: it jumps major versions of the starter. Never refresh the baseline just to turn a new finding green.
+- No claim of zero vulnerabilities is made.

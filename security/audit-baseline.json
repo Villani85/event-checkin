@@ -11,7 +11,6 @@
   "brace-expansion:1240109:high",
   "browserslist:1153171:high",
   "browserslist:1153172:high",
-  "cipher-base:1109536:critical",
   "elliptic:1102901:critical",
   "fast-xml-parser:1113567:critical",
   "fast-xml-parser:1113570:high",
@@ -41,14 +40,11 @@
   "nanoid:1138811:high",
   "nanoid:1139427:high",
   "nanoid:1153189:high",
-  "pbkdf2:1105692:critical",
-  "pbkdf2:1113204:critical",
   "picomatch:1115552:high",
   "postcss:1124252:high",
   "postcss:1139510:high",
   "semver-regex:1092475:high",
   "serialize-javascript:1113686:high",
-  "sha.js:1109535:critical",
   "source-map-js:1241209:high",
   "tmp:1120654:high"
 ]

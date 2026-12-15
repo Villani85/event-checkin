@@ -4,6 +4,8 @@ A Meteor 3.3 + React + MongoDB + Tailwind app for event check-ins, built on the 
 
 ## Run
 
+Needs Meteor 3.3 (see [Machine Setup](#machine-setup) below).
+
 ```bash
 meteor npm i && meteor npm start     # http://localhost:3000
 ```
@@ -14,31 +16,45 @@ meteor npm i && meteor npm start     # http://localhost:3000
 - **One atomic conditional update per action**, never read-then-write: the precondition is in the update's selector, so two simultaneous clicks change the person once.
 - **Each visit has a server-generated `visitId`.** Check-out targets that visit, check-in names the visit it expects to replace: late, repeated or replayed requests are harmless no-ops. Re-entry after check-out is allowed.
 - **Server time, not the browser's.** The client samples `time.now()` and adds `performance.now()` elapsed time; only the answer to the latest request counts.
-- **Minimal data and validated input.** Publications send only the fields the UI needs; methods `check()` every argument (strings only, so no Mongo operators). There is no login, as the challenge asks: field filtering is not access control.
+- **Minimal data and validated input.** Publications send only the fields the UI needs; methods `check()` every argument (strings only, so no Mongo operators). The challenge does not ask for accounts, so this local demo has no login: anyone who opens it can check people in. Field filtering is data minimisation, not access control.
 - **No mixing of events.** The list reads Minimongo with a local `{ communityId }` selector and shows nothing until the new subscription is ready.
 
 Details, data model and every edge-case decision: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Tests and quality gate
 
-| Command | What it checks |
-| --- | --- |
-| `meteor npm run quality:fast` | Node 20 compatibility, ESLint (0 warnings), Prettier, duplication < 3%, 96 unit tests with 100% coverage of the pure logic |
-| `meteor npm run test:meteor` | 18 Meteor integration tests on a real MongoDB: 10 concurrent check-ins with one winner, the 5 s rule, replayed and stale requests, input validation, publication fields |
-| `meteor npm run test:e2e` | 23 Playwright tests in Chromium, desktop and mobile: two browsers at once, reconnect, server-clock timing, rapid event switching, axe accessibility and keyboard order |
-| `meteor npm run ci` | All of the above on a clean clone of the current commit, plus secrets scan and npm audit (no new advisories) |
+| Command                       | What it checks                                                                                                                                                                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `meteor npm run quality:fast` | Node 20 engine ranges of the locked packages, ESLint (0 warnings), Prettier, duplication < 3%, 98 unit tests; coverage of the pure logic (`*.service.js`, `*.validation.js`, `imports/lib`): 219 of 219 lines                                     |
+| `meteor npm run test:meteor`  | 18 Meteor integration tests on a real MongoDB: ten concurrent check-ins with one winner, the 5 s rule, replayed and late requests, input validation, publication fields, seed data                                                                |
+| `meteor npm run test:e2e`     | 23 Playwright results in Chromium (one warm-up, then desktop and mobile; two-browser and clock cases on desktop only): real time across two browsers, reconnect, server-clock timing, rapid event switching, axe accessibility and keyboard order |
+| `meteor npm run ci`           | All of the above on a clean clone of the current commit, plus a secrets scan and `npm audit` (fails on new high/critical advisories; see [security/AUDIT.md](security/AUDIT.md))                                                                  |
 
-**Prerequisites for the tests:** `npx playwright install chromium` once; [gitleaks](https://github.com/gitleaks/gitleaks) on the PATH for the secrets scan (`npm run secrets`, `ci` and the git hooks).
+**Prerequisites:** `npx playwright install chromium` once; [gitleaks](https://github.com/gitleaks/gitleaks) on the PATH for the secrets scan (`npm run secrets` and `ci`).
 
-**Test database.** The integration tests reset data, so they run only on a dedicated local MongoDB whose database name ends in `_test`: start it with `meteor npm run test:mongo` in its own terminal, then set `TEST_MONGO_URL=mongodb://127.0.0.1:27018/quave_test` for `test:meteor` and `ci`. The scripts refuse any other URL and never touch the app's database.
+**Test database: its contents are erased.** `test:meteor`, `test:e2e` and `ci` refuse to run without `TEST_MONGO_URL`, a local database whose name ends in `_test`. The integration tests delete and reseed it; the browser tests run the app on it, never on the app's own database or an inherited `MONGO_URL`. The scripts check the address, not what the database holds: point it only at a disposable database, such as the one below. Stop the app before `ci` (it needs ports 3000, 3001 and 3100) and run one test command at a time.
 
-**Windows.** Run `test:meteor` and `ci` from PowerShell or cmd: from Git Bash, `meteor test --once` stays alive after the tests have passed.
+```bash
+meteor npm run test:mongo        # own terminal: disposable MongoDB on 127.0.0.1:27018, Ctrl+C to stop
+```
 
-Hard limits enforced by ESLint and the gate: files ≤ 300 lines (React components ≤ 150), functions ≤ 40 lines, complexity ≤ 10, depth ≤ 3, ≤ 4 parameters. No rule can be disabled inline.
+```bash
+# bash / zsh
+export TEST_MONGO_URL=mongodb://127.0.0.1:27018/quave_test
+meteor npm run ci
+```
+
+```powershell
+# PowerShell (on Windows use PowerShell or cmd: from Git Bash `meteor test --once` does not exit)
+$env:TEST_MONGO_URL = 'mongodb://127.0.0.1:27018/quave_test'
+meteor npm run ci
+```
+
+Limits enforced by ESLint on source files (blank lines and comments not counted): files ≤ 300 lines, React component files ≤ 150, functions ≤ 40 lines, complexity ≤ 10, depth ≤ 3, ≤ 4 parameters. Test files allow 150-line functions (a `describe` holds a suite); the seed file is exempt. No rule is disabled inline.
 
 ## How I used AI
 
-Claude Code wrote the code under my direction; a second model (GPT) reviewed every feature independently with a GO / NO GO, and nothing was merged without GO and a green gate. Tests came first, and the checks above run on every commit. I can explain every line.
+Claude Code wrote the code under my direction. A second model (GPT) reviewed the architecture and each feature independently and returned GO or NO GO; NO GO findings were fixed and reviewed again. Tests were written before the code they cover. The whole gate above passed on the final commit (`meteor npm run ci` on a clean clone); git hooks run lint, formatting and the secrets scan on each commit and the fast gate on push. I have read, questioned and can explain the code.
 
 ---
 
