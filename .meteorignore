@@ -1,0 +1,6 @@
+# Test and gate output (see .gitignore): Meteor must not bundle it
+.e2e-output/
+blob-report/
+coverage/
+.c8_output/
+reports/

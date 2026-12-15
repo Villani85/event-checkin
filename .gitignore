@@ -70,3 +70,8 @@ yarn.lock
 # cursor
 jsconfig.json
 launch.json
+# Quality gate
+.e2e-output/
+blob-report/
+.c8_output/
+reports/

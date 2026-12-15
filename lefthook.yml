@@ -1,6 +1,17 @@
+# Local checks before each commit: the same as the pipeline, fast version.
 pre-commit:
+  parallel: true
   commands:
-    quave-check:
-      run: npm run quave-check
-    update-index:
-      run: git update-index --again
+    lint:
+      glob: '*.{js,jsx}'
+      run: npx eslint --max-warnings 0 {staged_files}
+    format:
+      glob: '*.{js,jsx}'
+      run: npx prettier --check {staged_files}
+    secrets:
+      run: gitleaks git --pre-commit --staged --no-banner --redact
+
+pre-push:
+  commands:
+    quality:
+      run: npm run quality:fast

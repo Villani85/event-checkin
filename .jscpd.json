@@ -1,0 +1,28 @@
+{
+  "threshold": 2.99,
+  "minTokens": 50,
+  "format": [
+    "javascript",
+    "jsx"
+  ],
+  "path": [
+    "client",
+    "server",
+    "ui",
+    "imports",
+    "communities",
+    "people"
+  ],
+  "ignore": [
+    "**/node_modules/**",
+    "**/.meteor/**",
+    "infra/initial-data.js"
+  ],
+  "reporters": [
+    "console",
+    "json"
+  ],
+  "absolute": false,
+  "gitignore": true,
+  "output": "reports/jscpd"
+}

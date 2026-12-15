@@ -1,0 +1,8 @@
+{
+  "spec": [
+    "tests/unit/**/*.test.js"
+  ],
+  "recursive": true,
+  "reporter": "spec",
+  "timeout": 60000
+}

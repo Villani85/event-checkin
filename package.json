@@ -5,7 +5,20 @@
     "start": "meteor run --exclude-archs web.browser.legacy,web.cordova",
     "quave-eslint": "eslint .",
     "quave-prettier": "prettier --write \"**/*.js\"",
-    "quave-check": "npm run quave-eslint && npm run quave-prettier"
+    "quave-check": "npm run quave-eslint && npm run quave-prettier",
+    "lint": "eslint . --max-warnings 0",
+    "format:check": "prettier --check \"**/*.{js,jsx}\"",
+    "duplication": "jscpd",
+    "test:unit": "c8 mocha --forbid-only --forbid-pending && node scripts/check-coverage.js",
+    "test:meteor": "cross-env TEST_CLIENT=0 node scripts/test-meteor.js",
+    "test:mongo": "node scripts/test-mongo-server.js",
+    "test:e2e": "node scripts/test-e2e.js",
+    "secrets": "node scripts/check-secrets.js",
+    "audit": "node scripts/check-audit.js",
+    "quality:fast": "npm run check:node20 && npm run lint && npm run format:check && npm run duplication && npm run test:unit",
+    "quality": "npm run quality:fast && npm run test:meteor && npm run test:e2e && npm run secrets && npm run audit",
+    "ci": "node scripts/ci-local.js",
+    "check:node20": "node scripts/check-node20.js"
   },
   "dependencies": {
     "@babel/runtime": "^7.26.0",
@@ -17,20 +30,146 @@
     "mainModule": {
       "client": "client/main.js",
       "server": "server/main.js"
+    },
+    "testModule": {
+      "server": "imports/tests/main.js"
     }
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.11.0",
+    "@playwright/test": "^1.66.0",
     "@quave/eslint-config-quave": "^3.0.0",
     "@types/meteor": "^2.9.8",
     "autoprefixer": "^10.4.20",
+    "c8": "10.1.3",
+    "cross-env": "7.0.3",
     "eslint": "^8.57.1",
+    "eslint-plugin-mocha": "10.5.0",
+    "jscpd": "^5.4.3",
     "lefthook": "^1.8.2",
+    "mocha": "11.7.5",
     "postcss": "^8.4.47",
+    "prettier": "3.3.3",
     "tailwindcss": "^3.4.14"
   },
   "eslintConfig": {
     "extends": [
       "@quave/quave"
-    ]
+    ],
+    "rules": {
+      "max-lines": [
+        "error",
+        {
+          "max": 300,
+          "skipBlankLines": true,
+          "skipComments": true
+        }
+      ],
+      "max-lines-per-function": [
+        "error",
+        {
+          "max": 40,
+          "skipBlankLines": true,
+          "skipComments": true,
+          "IIFEs": true
+        }
+      ],
+      "complexity": [
+        "error",
+        10
+      ],
+      "max-depth": [
+        "error",
+        3
+      ],
+      "max-params": [
+        "error",
+        4
+      ],
+      "no-unused-vars": "error",
+      "no-duplicate-imports": "error",
+      "mocha/no-exclusive-tests": "error",
+      "mocha/no-skipped-tests": "error"
+    },
+    "overrides": [
+      {
+        "files": [
+          "ui/**/*.js",
+          "ui/**/*.jsx",
+          "**/*.jsx"
+        ],
+        "rules": {
+          "max-lines": [
+            "error",
+            {
+              "max": 150,
+              "skipBlankLines": true,
+              "skipComments": true
+            }
+          ]
+        }
+      },
+      {
+        "files": [
+          "tests/**/*.js",
+          "imports/tests/**/*.js"
+        ],
+        "env": {
+          "mocha": true
+        },
+        "rules": {
+          "max-lines-per-function": [
+            "error",
+            {
+              "max": 150,
+              "skipBlankLines": true,
+              "skipComments": true
+            }
+          ]
+        }
+      },
+      {
+        "files": [
+          "infra/initial-data.js"
+        ],
+        "rules": {
+          "max-lines": "off"
+        }
+      },
+      {
+        "files": [
+          "scripts/**/*.js"
+        ],
+        "rules": {
+          "no-console": "off"
+        }
+      }
+    ],
+    "plugins": [
+      "mocha"
+    ],
+    "settings": {
+      "mocha/additionalCustomNames": [
+        {
+          "name": "test",
+          "type": "testCase",
+          "interfaces": [
+            "BDD"
+          ]
+        },
+        {
+          "name": "test.describe",
+          "type": "suite",
+          "interfaces": [
+            "BDD"
+          ]
+        }
+      ]
+    },
+    "noInlineConfig": true,
+    "reportUnusedDisableDirectives": true
+  },
+  "optionalDependencies": {
+    "lefthook-windows-x64": "1.8.2"
   }
 }

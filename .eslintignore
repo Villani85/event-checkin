@@ -1,2 +1,5 @@
 **/node_modules/*
 **/.meteor/local/*
+coverage/**
+.e2e-output/**
+reports/**
