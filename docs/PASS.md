@@ -5,10 +5,10 @@ An addition beyond the challenge scope. The mandatory app works the same with or
 ## What it does
 
 - Each row has a **Pass** button. It opens the person's pass: event, name, a QR code and the same code as text (`7K3M-Q9TD`), with **Print** (one page, ticket only, black on white).
-- Above the attendee filters, **Pass code**: type the code, or **Scan QR** with the device camera where the browser supports it (secure context, `getUserMedia`, `BarcodeDetector` with `qr_code`). Typing always works.
+- Above the attendee filters, **Pass code**: type the code, or **Scan QR** with the device camera where the browser supports it (secure context, `getUserMedia`, `BarcodeDetector` with `qr_code`). Where the browser cannot scan, typing the code is the way in.
 - A valid code checks that person in to the **selected** event, with the same rules as the Check-in button. The result is one status line: checked in, already checked in, unknown code, invalid code, too many attempts, or an honest "result unknown" when the connection drops after the request was sent.
 
-The pass is a **convenience identifier, not authentication**: in this open demo anyone can issue a pass and check anyone in, as with the buttons. The code is not published with the attendee list, never stored in the browser and never written to the server log, but it is not a secret.
+The pass is a **convenience identifier, not authentication**: in this open demo anyone can issue a pass and check anyone in, as with the buttons. The code is not published with the attendee list, not kept in browser storage (only in the open form and dialog) and never written to the server log, but it is not a secret.
 
 ## Code
 
@@ -20,7 +20,7 @@ The pass is a **convenience identifier, not authentication**: in this open demo 
 - Check-in is two calls, so a replay can never open a second visit:
   1. `pass.resolve(eventId, code)` reads the person in the selected event: unknown, already in, or ready together with the visit it would replace (`expectedPreviousVisitId`).
   2. `pass.redeem(eventId, code, expectedPreviousVisitId)` runs the attendance `checkInUpdate`: the same atomic conditional update, never read-then-write. A retried or resent redeem finds the visit changed and changes nothing.
-- Errors say on which side of the write they happened: `pass-failed` (nothing written), `pass-outcome-unknown` (the write may have happened), `pass-unavailable` (index not ready; check-in and check-out keep working). Database errors are rethrown without driver text.
+- Errors say on which side of the write they happened: `pass-failed` (no attendance write; for `pass.issue`, a code may already be saved and is returned on the next try), `pass-outcome-unknown` (the write may have happened), `pass-unavailable` (index not ready; check-in and check-out keep working). Database errors are rethrown without driver text.
 - `ddp-rate-limiter`: at most 10 calls per method per connection every 10 s. This slows guessing from one connection; it is not brute-force protection.
 
 ## Client
