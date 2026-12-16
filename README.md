@@ -4,7 +4,7 @@ A Meteor 3.3 + React + MongoDB + Tailwind app for event check-ins, built on the 
 
 Optional extra, beyond the scope: an **event pass**. Each person gets a QR code and the same short code; at the desk the code is scanned with the camera or typed, and the person is checked in by the same server rules. See [docs/PASS.md](docs/PASS.md).
 
-**Live demo:** https://event-checkin-demo.onrender.com (free Render instance: the first visit after a quiet spell can take about a minute to wake; data returns to the seed on each restart; built from the `render` branch, which only adds a Dockerfile).
+**Live demo:** https://event-checkin-demo.onrender.com — a shared, disposable demo with no login: anyone with the link can check people in, so the counts may not start at zero. It runs on a free Render instance (the first visit after a quiet spell can take about a minute), returns to the seed data on each restart, and is built from the `render` branch, which adds only a `Dockerfile` and `.dockerignore`. The seed is the one published in Quave's public challenge repository.
 
 ## Run
 
