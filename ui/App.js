@@ -12,7 +12,7 @@ import { useCommunities } from './hooks/useCommunities';
 import { useEventPeople } from './hooks/useEventPeople';
 import { useServerClock } from './hooks/useServerClock';
 
-const Workspace = ({ communityId, clock }) => {
+const Workspace = ({ communityId, eventName, clock }) => {
   const { ready, people } = useEventPeople(communityId);
   const summary = ready ? summarizeAttendance(people) : null;
   const selected = Boolean(communityId);
@@ -30,6 +30,8 @@ const Workspace = ({ communityId, clock }) => {
         <div className="min-w-0 xl:col-start-1 xl:row-start-1">
           <AttendeeList
             key={communityId}
+            communityId={communityId}
+            eventName={eventName}
             selected={selected}
             ready={ready}
             people={people}
@@ -56,7 +58,13 @@ export const App = () => {
             onChange={setCommunityId}
           />
         </div>
-        <Workspace communityId={communityId} clock={clock} />
+        <Workspace
+          communityId={communityId}
+          eventName={
+            events.communities.find((event) => event._id === communityId)?.name
+          }
+          clock={clock}
+        />
       </main>
     </div>
   );

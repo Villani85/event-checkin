@@ -97,6 +97,8 @@ imports/lib/attendee-filter.js       pure search/status filter
 imports/lib/company-bars.js          bar widths scaled to the largest group
 ```
 
+Optional event pass (QR code or typed code): [`PASS.md`](PASS.md).
+
 Components use `.js` (the Quave ESLint config resolves only `.js`). Palette in `tailwind.config.js`.
 
 ### Event isolation

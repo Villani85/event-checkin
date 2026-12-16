@@ -23,6 +23,7 @@
   "dependencies": {
     "@babel/runtime": "^7.26.0",
     "meteor-node-stubs": "^1.2.12",
+    "qrcode": "1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
@@ -46,6 +47,7 @@
     "eslint": "^8.57.1",
     "eslint-plugin-mocha": "10.5.0",
     "jscpd": "^5.4.3",
+    "jsqr": "1.4.0",
     "lefthook": "^1.8.2",
     "mocha": "11.7.5",
     "postcss": "^8.4.47",

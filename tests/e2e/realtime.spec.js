@@ -72,7 +72,12 @@ test('a disconnected browser shows the right state after reconnecting', async ({
     await expect(b.page.locator('header [role=status]')).toHaveText(
       /Reconnecting/
     );
-    await expect(rowB.getByRole('button')).toBeDisabled();
+    await expect(
+      rowB.getByRole('button', { name: `Check-in ${name}` })
+    ).toBeDisabled();
+    await expect(
+      rowB.getByRole('button', { name: `Pass ${name}` })
+    ).toBeDisabled();
     await rowA.getByRole('button', { name: `Check-in ${name}` }).click();
     await rowA
       .getByRole('button', { name: `Check-out ${name}` })

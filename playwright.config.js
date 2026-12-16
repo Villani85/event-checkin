@@ -32,7 +32,8 @@ module.exports = defineConfig({
       name: 'mobile',
       dependencies: ['warmup'],
       // Two-browser real-time and clock checks run once, on desktop.
-      testIgnore: /(realtime|clock|clock-lifecycle|event-switch)\.spec\.js/,
+      testIgnore:
+        /(realtime|clock|clock-lifecycle|event-switch|pass|pass-scan|pass-states|pass-edges)\.spec\.js/,
       use: { ...devices['Pixel 7'] },
     },
   ],

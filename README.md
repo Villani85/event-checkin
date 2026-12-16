@@ -2,6 +2,8 @@
 
 A Meteor 3.3 + React + MongoDB + Tailwind app for event check-ins, built on the challenge's seed data. Pick an event, see who registered, check people in and out (check-out appears 5 seconds after check-in), and follow the live summary: who is in now, grouped by company, and who never arrived. Every open browser updates in real time.
 
+Optional extra, beyond the scope: an **event pass**. Each person gets a QR code and the same short code; at the desk the code is scanned with the camera or typed, and the person is checked in by the same server rules. See [docs/PASS.md](docs/PASS.md).
+
 ## Run
 
 Needs Meteor 3.3 (see [Machine Setup](#machine-setup) below).
@@ -19,15 +21,17 @@ meteor npm i && meteor npm start     # http://localhost:3000
 - **Minimal data and validated input.** Publications send only the fields the UI needs; methods `check()` every argument (strings only, so no Mongo operators). The challenge does not ask for accounts, so this local demo has no login: anyone who opens it can check people in. Field filtering is data minimisation, not access control.
 - **No mixing of events.** The list reads Minimongo with a local `{ communityId }` selector and shows nothing until the new subscription is ready.
 
+- **The pass reuses the check-in rule.** It is resolved first, then redeemed with the visit it expects to replace, so a replayed or resent request changes nothing. It is a convenience identifier, not authentication.
+
 Details, data model and every edge-case decision: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Tests and quality gate
 
 | Command                       | What it checks                                                                                                                                                                                                                                    |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `meteor npm run quality:fast` | Node 20 engine ranges of the locked packages, ESLint (0 warnings), Prettier, duplication < 3%, 98 unit tests; coverage of the pure logic (`*.service.js`, `*.validation.js`, `imports/lib`): 219 of 219 lines                                     |
-| `meteor npm run test:meteor`  | 18 Meteor integration tests on a real MongoDB: ten concurrent check-ins with one winner, the 5 s rule, replayed and late requests, input validation, publication fields, seed data                                                                |
-| `meteor npm run test:e2e`     | 23 Playwright results in Chromium (one warm-up, then desktop and mobile; two-browser and clock cases on desktop only): real time across two browsers, reconnect, server-clock timing, rapid event switching, axe accessibility and keyboard order |
+| `meteor npm run quality:fast` | Node 20 engine ranges of the locked packages, ESLint (0 warnings), Prettier, duplication < 3%, 145 unit tests; coverage of the pure logic (`*.service.js`, `*.validation.js`, `imports/lib`): 585 of 585 lines                                     |
+| `meteor npm run test:meteor`  | INTEGRATION_COUNT Meteor integration tests on a real MongoDB: ten concurrent check-ins with one winner, the 5 s rule, replayed and late requests, input validation, publication fields, seed data; the pass methods, including the rate limit through real DDP connections                                                                |
+| `meteor npm run test:e2e`     | E2E_COUNT Playwright results in Chromium (one warm-up, then desktop and mobile; two-browser, clock and pass cases on desktop only): real time across two browsers, reconnect, server-clock timing, rapid event switching, axe accessibility and keyboard order; the pass with held method answers, a fake camera and a printed PDF |
 | `meteor npm run ci`           | All of the above on a clean clone of the current commit, plus a secrets scan and `npm audit` (fails on new high/critical advisories; see [security/AUDIT.md](security/AUDIT.md))                                                                  |
 
 **Prerequisites:** `npx playwright install chromium` once; [gitleaks](https://github.com/gitleaks/gitleaks) on the PATH for the secrets scan (`npm run secrets` and `ci`).

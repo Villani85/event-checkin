@@ -1,3 +1,30 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Printing a pass: the dialog is a direct child of <body> (portal); while it is open,
+   everything else is removed from the layout (without an open pass the page prints as
+   usual), so the print is one page with only the ticket, black on white
+   and readable with background graphics off. */
+@media print {
+  body:has(> .pass-print[open]) > :not(.pass-print) {
+    display: none !important;
+  }
+  .pass-print {
+    position: static;
+    margin: 0 auto;
+    box-shadow: none;
+    border: 1px solid #000;
+  }
+  .pass-print::backdrop {
+    background: none;
+  }
+  .pass-print,
+  .pass-print * {
+    color: #000 !important;
+    background: #fff !important;
+  }
+  .pass-print-hide {
+    display: none !important;
+  }
+}

@@ -20,7 +20,10 @@ const Field = ({ label, children, className = '' }) => (
   </div>
 );
 
-export const AttendeeRow = ({ person, clock }) => (
+const PASS_BUTTON =
+  'min-h-[44px] w-full rounded-lg border border-line bg-white px-3 text-xs font-bold text-brand hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-sky-300 xl:min-h-[36px] xl:w-auto';
+
+export const AttendeeRow = ({ person, clock, onPass }) => (
   <li
     className={`grid gap-2 rounded-xl border border-line p-3 md:grid-cols-2 md:gap-x-6 xl:rounded-none xl:border-0 xl:border-b xl:border-slate-100 xl:px-2 xl:last:border-b-0 ${ROW_GRID}`}
   >
@@ -43,8 +46,17 @@ export const AttendeeRow = ({ person, clock }) => (
     <Field label="Check-out" className="tabular-nums">
       {formatDateTime(person.checkOutAt)}
     </Field>
-    <div className="order-2 md:col-span-2 xl:order-none xl:col-span-1">
+    <div className="order-2 grid gap-1 md:col-span-2 xl:order-none xl:col-span-1 xl:justify-items-end">
       <AttendanceAction person={person} clock={clock} />
+      <button
+        type="button"
+        aria-label={`Pass ${fullName(person)}`}
+        disabled={!clock.connected}
+        onClick={(e) => onPass(person, e.currentTarget)}
+        className={PASS_BUTTON}
+      >
+        Pass
+      </button>
     </div>
   </li>
 );
