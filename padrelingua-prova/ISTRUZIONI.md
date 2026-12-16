@@ -3,7 +3,7 @@
 padrelingua insegna l'inglese di lavoro agli italiani adulti. Gli esercizi si fanno al telefono, in pochi secondi, in stile gioco.
 
 ## Compito
-Leggi `padrelingua-prova/ESERCIZIO_do_does.md` (il progetto dell'esercizio «la -S trasloca» su do/does) e costruiscilo come **pagina HTML unica, giocabile**, fedele al progetto:
+Segui lo stampo `padrelingua-prova/SKILL_ESERCIZIO_INTERATTIVO.md` (vale per tutti gli esercizi). Leggi `padrelingua-prova/ESERCIZIO_do_does.md` (il progetto dell'esercizio «la -S trasloca» su do/does) e costruiscilo come **pagina HTML unica, giocabile**, fedele al progetto:
 - tutte le schermate, i testi esatti, le risposte giuste e sbagliate con il riscontro, la progressione, le trappole e la condizione di superamento descritte nel file;
 - l'animazione dell'idea-forza: la -s che lascia il verbo e salta sul cartellino DOES;
 - pensata per il telefono (larghezza 360-412 px): tocchi grandi, una mano, niente tastiera tranne dove il progetto chiede una parola;
